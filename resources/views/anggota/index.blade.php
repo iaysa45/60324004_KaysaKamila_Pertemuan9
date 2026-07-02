@@ -1,158 +1,141 @@
 @extends('layouts.app')
-
-@section('title', 'Daftar Anggota Perpustakaan')
-
-@section('page-title', 'Daftar Anggota Perpustakaan')
-
-@section('breadcrumb')
-    <li class="breadcrumb-item active">Anggota</li>
-@endsection
-
-@push('styles')
-<style>
-    .stat-card {
-        border-radius: 12px;
-        border: 1px solid var(--clr-border);
-        background: #fff;
-        padding: 1.2rem 1.5rem;
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-    }
-    .stat-icon {
-        width: 52px; height: 52px;
-        border-radius: 12px;
-        display: flex; align-items: center; justify-content: center;
-        font-size: 1.4rem;
-        flex-shrink: 0;
-    }
-    .stat-icon.blue  { background: #dbeafe; color: var(--clr-primary); }
-    .stat-icon.green { background: #d1fae5; color: #065f46; }
-    .stat-icon.red   { background: #fee2e2; color: #991b1b; }
-    .stat-label { font-size: .78rem; color: #6b7280; font-weight: 500; }
-    .stat-value { font-size: 1.6rem; font-weight: 700; color: var(--clr-primary); line-height: 1.1; }
-
-    .search-bar { max-width: 300px; }
-    .table-anggota td { vertical-align: middle; }
-    .kode-badge {
-        font-family: monospace;
-        font-size: .8rem;
-        background: #eff6ff;
-        color: var(--clr-primary);
-        border: 1px solid #bfdbfe;
-        padding: 2px 8px;
-        border-radius: 4px;
-    }
-    .btn-detail {
-        font-size: .8rem; padding: 4px 12px;
-        background: var(--clr-primary); color: #fff;
-        border: none; border-radius: 6px;
-        text-decoration: none; transition: background .2s;
-    }
-    .btn-detail:hover { background: #254f7a; color: #fff; }
-</style>
-@endpush
-
+ 
+@section('title', 'Daftar Anggota')
+ 
 @section('content')
-
-{{-- ── Stat Cards ── --}}
-<div class="row g-3 mb-4">
-    <div class="col-sm-4">
-        <div class="stat-card">
-            <div class="stat-icon blue"><i class="bi bi-people-fill"></i></div>
-            <div>
-                <div class="stat-label">Total Anggota</div>
-                <div class="stat-value">{{ count($anggota_list) }}</div>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>
+        <i class="bi bi-people"></i>
+        Daftar Anggota
+    </h1>
+    <a href="{{ route('anggota.create') }}" class="btn btn-success">
+        <i class="bi bi-plus-circle"></i> Tambah Anggota
+    </a>
+</div>
+ 
+{{-- Statistik --}}
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card border-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-muted">Total Anggota</h6>
+                        <h2>{{ $totalAnggota }}</h2>
+                    </div>
+                    <i class="bi bi-people-fill text-success" style="font-size: 3rem;"></i>
+                </div>
             </div>
         </div>
     </div>
-    <div class="col-sm-4">
-        <div class="stat-card">
-            <div class="stat-icon green"><i class="bi bi-person-check-fill"></i></div>
-            <div>
-                <div class="stat-label">Anggota Aktif</div>
-                <div class="stat-value">{{ count(array_filter($anggota_list, fn($a) => $a['status'] === 'Aktif')) }}</div>
+    <div class="col-md-4">
+        <div class="card border-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-muted">Anggota Aktif</h6>
+                        <h2>{{ $anggotaAktif }}</h2>
+                    </div>
+                    <i class="bi bi-person-check-fill text-primary" style="font-size: 3rem;"></i>
+                </div>
             </div>
         </div>
     </div>
-    <div class="col-sm-4">
-        <div class="stat-card">
-            <div class="stat-icon red"><i class="bi bi-person-x-fill"></i></div>
-            <div>
-                <div class="stat-label">Anggota Non-Aktif</div>
-                <div class="stat-value">{{ count(array_filter($anggota_list, fn($a) => $a['status'] !== 'Aktif')) }}</div>
+    <div class="col-md-4">
+        <div class="card border-secondary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-muted">Anggota Nonaktif</h6>
+                        <h2>{{ $anggotaNonaktif }}</h2>
+                    </div>
+                    <i class="bi bi-person-x-fill text-secondary" style="font-size: 3rem;"></i>
+                </div>
             </div>
         </div>
     </div>
 </div>
-
-{{-- ── Table Card ── --}}
-<div class="card shadow-sm">
-    <div class="card-header d-flex align-items-center justify-content-between">
-        <span><i class="bi bi-table me-2"></i>Data Anggota</span>
-        <div class="search-bar">
-            <input type="text" id="searchInput" class="form-control form-control-sm"
-                   placeholder="Cari nama / kode…" style="background:#fff1; color:#fff; border-color:rgba(255,255,255,.3);">
-        </div>
-    </div>
-    <div class="card-body p-0">
+ 
+{{-- Tabel Anggota --}}
+<div class="card">
+    <div class="card-body">
         <div class="table-responsive">
-            <table class="table table-hover table-anggota mb-0" id="anggotaTable">
-                <thead>
+            <table class="table table-hover">
+                <thead class="table-light">
                     <tr>
-                        <th class="ps-3" style="width:50px">No</th>
-                        <th>Kode Anggota</th>
+                        <th>No</th>
+                        <th>Kode</th>
                         <th>Nama</th>
                         <th>Email</th>
+                        <th>Telepon</th>
+                        <th>Jenis Kelamin</th>
                         <th>Status</th>
-                        <th class="text-center">Aksi</th>
+                        <th>Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach ($anggota_list as $index => $anggota)
-                    <tr>
-                        <td class="ps-3 text-muted fw-semibold">{{ $index + 1 }}</td>
-                        <td><span class="kode-badge">{{ $anggota['kode'] }}</span></td>
-                        <td class="fw-semibold">{{ $anggota['nama'] }}</td>
-                        <td class="text-muted small">{{ $anggota['email'] }}</td>
-                        <td>
-                            @if ($anggota['status'] === 'Aktif')
-                                <span class="badge badge-aktif px-3 py-2 rounded-pill fw-semibold">
-                                    <i class="bi bi-circle-fill me-1" style="font-size:.5rem;vertical-align:middle"></i>Aktif
-                                </span>
-                            @else
-                                <span class="badge badge-nonaktif px-3 py-2 rounded-pill fw-semibold">
-                                    <i class="bi bi-circle-fill me-1" style="font-size:.5rem;vertical-align:middle"></i>Non-Aktif
-                                </span>
-                            @endif
-                        </td>
-                        <td class="text-center">
-                            <a href="{{ route('anggota.show', $anggota['id']) }}" class="btn-detail">
-                                <i class="bi bi-eye me-1"></i>Detail
-                            </a>
-                        </td>
-                    </tr>
-                    @endforeach
+                    @forelse ($anggotas as $anggota)
+                        <tr>
+                            <td>{{ $loop->iteration }}</td>
+                            <td>
+                                <code>{{ $anggota->kode_anggota }}</code>
+                            </td>
+                            <td>
+                                <strong>{{ $anggota->nama }}</strong>
+                            </td>
+                            <td>
+                                <i class="bi bi-envelope"></i>
+                                {{ $anggota->email }}
+                            </td>
+                            <td>
+                                <i class="bi bi-telephone"></i>
+                                {{ $anggota->telepon }}
+                            </td>
+                            <td>
+                                @if ($anggota->jenis_kelamin == 'Laki-laki')
+                                    <i class="bi bi-gender-male text-primary"></i>
+                                @else
+                                    <i class="bi bi-gender-female text-danger"></i>
+                                @endif
+                                {{ $anggota->jenis_kelamin }}
+                            </td>
+                            <td>
+                                @if ($anggota->status == 'Aktif')
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-check-circle"></i> Aktif
+                                    </span>
+                                @else
+                                    <span class="badge bg-secondary">
+                                        <i class="bi bi-x-circle"></i> Nonaktif
+                                    </span>
+                                @endif
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{{ route('anggota.show', $anggota->id) }}" 
+                                       class="btn btn-sm btn-info text-white"
+                                       title="Detail">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{{ route('anggota.edit', $anggota->id) }}" 
+                                       class="btn btn-sm btn-warning"
+                                       title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="8" class="text-center text-muted">
+                                <i class="bi bi-inbox"></i>
+                                Tidak ada data anggota
+                            </td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
     </div>
-    <div class="card-footer text-muted small bg-white">
-        Menampilkan <strong>{{ count($anggota_list) }}</strong> anggota
-    </div>
 </div>
-
 @endsection
-
-@push('scripts')
-<script>
-    // Simple client-side search
-    document.getElementById('searchInput').addEventListener('input', function () {
-        const q = this.value.toLowerCase();
-        document.querySelectorAll('#anggotaTable tbody tr').forEach(tr => {
-            const text = tr.textContent.toLowerCase();
-            tr.style.display = text.includes(q) ? '' : 'none';
-        });
-    });
-</script>
-@endpush
